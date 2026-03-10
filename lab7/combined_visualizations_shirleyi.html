@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    #vis.vega-embed {
+      width: 100%;
+      display: flex;
+    }
+
+    #vis.vega-embed details,
+    #vis.vega-embed details summary {
+      position: relative;
+    }
+  </style>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-lite@6.1.0"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+</head>
+<body>
+  <h1>Part 1: Checkpoint 1</h1>
+  <div id="checkpoint1"></div>
+
+  <br/>
+  <br/>
+
+  <h1>Part 1: Checkpoint 2</h1>
+  <div id="checkpoint2"></div>
+
+  <br/>
+  <br/>
+
+  <h1>Part 2</h1>
+  <div id="part2"></div>
+
+  <p>
+    This visualization explores the relationship between GDP per capita and life expectancy across different continents over time.
+    By adjusting the year slider and selecting a continent, users can observe how countries with higher GDP per capita generally
+    tend to have higher life expectancy. The visualization also shows that average life expectancy has gradually increased across
+    most continents over the past two decades.
+  </p>
+
+  <script type="text/javascript">
+    const gapminderUrl = "https://raw.githubusercontent.com/yellstales/si649public/refs/heads/main/altair03assignment/gapminder.csv";
+
+    // Checkpoint 1: GDP vs Life Expectancy, year = 2015
+    const spec1 = {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "data": { "url": gapminderUrl },
+      "transform": [
+        { "filter": { "field": "year", "equal": 2015 } }
+      ],
+      "mark": { "type": "circle", "size": 80 },
+      "encoding": {
+        "x": {
+          "field": "gdp",
+          "type": "quantitative",
+          "title": "GDP per Capita (USD)",
+          "scale": { "type": "log", "domain": [100, 100000] }
+        },
+        "y": {
+          "field": "life_exp",
+          "type": "quantitative",
+          "title": "Life Expectancy (Years)"
+        },
+        "color": {
+          "field": "continent",
+          "type": "nominal",
+          "title": "Continent"
+        },
+        "tooltip": [
+          { "field": "country", "type": "nominal", "title": "Country" },
+          { "field": "continent", "type": "nominal", "title": "Continent" },
+          { "field": "gdp", "type": "quantitative", "title": "GDP per Capita" },
+          { "field": "life_exp", "type": "quantitative", "title": "Life Expectancy" }
+        ]
+      },
+      "width": 400,
+      "height": 400,
+      "title": "Global Development in 2015: GDP vs Life Expectancy"
+    };
+
+    // Checkpoint 2: Gapminder Interactive Chart with year slider
+    const spec2 = {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "data": { "url": gapminderUrl },
+      "params": [
+        {
+          "name": "year_select",
+          "value": 2015,
+          "bind": {
+            "input": "range",
+            "min": 1998,
+            "max": 2018,
+            "step": 1,
+            "name": "Year: "
+          }
+        }
+      ],
+      "layer": [
+        {
+          "mark": {
+            "type": "text",
+            "size": 250,
+            "opacity": 0.15
+          },
+          "transform": [
+            { "filter": "datum.year == year_select" },
+            { "aggregate": [{ "op": "max", "field": "year", "as": "year" }] }
+          ],
+          "encoding": {
+            "text": { "field": "year", "type": "ordinal" }
+          }
+        },
+        {
+          "mark": { "type": "circle", "size": 80 },
+          "transform": [
+            { "filter": "datum.year == year_select" }
+          ],
+          "encoding": {
+            "x": {
+              "field": "gdp",
+              "type": "quantitative",
+              "title": "GDP per Capita (USD)",
+              "scale": { "type": "log", "domain": [100, 100000] }
+            },
+            "y": {
+              "field": "life_exp",
+              "type": "quantitative",
+              "title": "Life Expectancy (Years)",
+              "scale": { "domain": [40, 90] }
+            },
+            "color": {
+              "field": "continent",
+              "type": "nominal",
+              "title": "Continent"
+            },
+            "tooltip": [
+              { "field": "country", "type": "nominal", "title": "Country" },
+              { "field": "continent", "type": "nominal", "title": "Continent" },
+              { "field": "gdp", "type": "quantitative", "title": "GDP per Capita" },
+              { "field": "life_exp", "type": "quantitative", "title": "Life Expectancy" },
+              { "field": "hdi_index", "type": "quantitative", "title": "HDI Index" }
+            ]
+          }
+        }
+      ],
+      "width": 700,
+      "height": 500,
+      "title": "Gapminder Interactive Chart"
+    };
+
+    // Part 2: Custom compound visualization (scatter + line, with year slider and continent dropdown)
+    const spec3 = {
+      "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+      "data": { "url": gapminderUrl },
+      "params": [
+        {
+          "name": "year_select",
+          "value": 2015,
+          "bind": {
+            "input": "range",
+            "min": 1998,
+            "max": 2018,
+            "step": 1,
+            "name": "Year: "
+          }
+        },
+        {
+          "name": "continent_select",
+          "bind": {
+            "input": "select",
+            "options": [null, "Africa", "Asia", "Europe", "North America", "Oceania", "South America"],
+            "labels": ["All", "Africa", "Asia", "Europe", "North America", "Oceania", "South America"],
+            "name": "Continent: "
+          }
+        }
+      ],
+      "hconcat": [
+        {
+          "title": "GDP vs Life Expectancy",
+          "transform": [
+            { "filter": "datum.year == year_select" },
+            {
+              "filter": "continent_select == null || datum.continent == continent_select"
+            }
+          ],
+          "mark": { "type": "circle", "size": 80 },
+          "encoding": {
+            "x": {
+              "field": "gdp",
+              "type": "quantitative",
+              "title": "GDP per Capita (USD)",
+              "scale": { "type": "log", "domain": [100, 100000] }
+            },
+            "y": {
+              "field": "life_exp",
+              "type": "quantitative",
+              "title": "Life Expectancy (Years)",
+              "scale": { "domain": [40, 90] }
+            },
+            "color": {
+              "field": "continent",
+              "type": "nominal",
+              "title": "Continent"
+            },
+            "tooltip": [
+              { "field": "country", "type": "nominal", "title": "Country" },
+              { "field": "continent", "type": "nominal", "title": "Continent" },
+              { "field": "gdp", "type": "quantitative", "title": "GDP per Capita" },
+              { "field": "life_exp", "type": "quantitative", "title": "Life Expectancy" },
+              { "field": "hdi_index", "type": "quantitative", "title": "HDI Index" }
+            ]
+          },
+          "width": 400,
+          "height": 400
+        },
+        {
+          "title": "Life Expectancy Trend",
+          "transform": [
+            {
+              "filter": "continent_select == null || datum.continent == continent_select"
+            },
+            {
+              "aggregate": [
+                { "op": "mean", "field": "life_exp", "as": "avg_life_exp" }
+              ],
+              "groupby": ["continent", "year"]
+            }
+          ],
+          "mark": "line",
+          "encoding": {
+            "x": {
+              "field": "year",
+              "type": "ordinal",
+              "title": "Year"
+            },
+            "y": {
+              "field": "avg_life_exp",
+              "type": "quantitative",
+              "title": "Average Life Expectancy"
+            },
+            "color": {
+              "condition": {
+                "test": "continent_select == null || datum.continent == continent_select",
+                "field": "continent",
+                "type": "nominal",
+                "legend": null
+              },
+              "value": "lightgray"
+            },
+            "tooltip": [
+              { "field": "continent", "type": "nominal", "title": "Continent" },
+              { "field": "avg_life_exp", "type": "quantitative", "title": "Avg Life Expectancy" }
+            ]
+          },
+          "width": 400,
+          "height": 400
+        }
+      ],
+      "title": "Global Development Patterns"
+    };
+
+    vegaEmbed('#checkpoint1', spec1, { renderer: 'canvas', actions: false });
+    vegaEmbed('#checkpoint2', spec2, { renderer: 'canvas', actions: false });
+    vegaEmbed('#part2', spec3, { renderer: 'canvas', actions: false });
+  </script>
+
+</body>
+</html>
+
